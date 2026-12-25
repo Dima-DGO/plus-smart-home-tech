@@ -41,24 +41,24 @@ public class EventMapper {
         SensorEventAvro avro = new SensorEventAvro();
         avro.setId(event.getId());
         avro.setHubId(event.getHubId());
-        avro.setTimestamp(timestampOf(event.getTimestamp()));
-        avro.setPayload(sensorPayload(event));
+        avro.setTimestamp(resolveTimestamp(event.getTimestamp()));
+        avro.setPayload(toSensorPayload(event));
         return avro;
     }
 
     public HubEventAvro toAvro(HubEvent event) {
         HubEventAvro avro = new HubEventAvro();
         avro.setHubId(event.getHubId());
-        avro.setTimestamp(timestampOf(event.getTimestamp()));
-        avro.setPayload(hubPayload(event));
+        avro.setTimestamp(resolveTimestamp(event.getTimestamp()));
+        avro.setPayload(toHubPayload(event));
         return avro;
     }
 
-    private Instant timestampOf(Instant timestamp) {
+    private Instant resolveTimestamp(Instant timestamp) {
         return timestamp != null ? timestamp : Instant.now();
     }
 
-    private Object sensorPayload(SensorEvent event) {
+    private Object toSensorPayload(SensorEvent event) {
         if (event instanceof MotionSensorEvent motion) {
             MotionSensorAvro avro = new MotionSensorAvro();
             avro.setLinkQuality(motion.getLinkQuality());
@@ -93,7 +93,7 @@ public class EventMapper {
         throw new IllegalArgumentException("Неизвестный тип события датчика: " + event.getClass().getName());
     }
 
-    private Object hubPayload(HubEvent event) {
+    private Object toHubPayload(HubEvent event) {
         if (event instanceof DeviceAddedEvent added) {
             DeviceAddedEventAvro avro = new DeviceAddedEventAvro();
             avro.setId(added.getId());
