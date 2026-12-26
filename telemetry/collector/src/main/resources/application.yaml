@@ -4,6 +4,8 @@ server:
 collector:
   kafka:
     bootstrap-servers: localhost:9092
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: ru.yandex.practicum.kafka.serializer.AvroSerializer
     topics:
       sensors: telemetry.sensors.v1
       hubs: telemetry.hubs.v1
