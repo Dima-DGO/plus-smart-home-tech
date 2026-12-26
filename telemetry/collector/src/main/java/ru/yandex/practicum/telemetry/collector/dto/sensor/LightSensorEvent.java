@@ -1,0 +1,18 @@
+package ru.yandex.practicum.telemetry.collector.dto.sensor;
+
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import ru.yandex.practicum.telemetry.collector.dto.SensorEvent;
+
+@Getter
+@Setter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class LightSensorEvent extends SensorEvent {
+
+    private Integer linkQuality;
+
+    private Integer luminosity;
+}

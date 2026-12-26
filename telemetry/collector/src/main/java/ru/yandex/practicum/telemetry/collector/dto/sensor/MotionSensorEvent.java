@@ -1,0 +1,24 @@
+package ru.yandex.practicum.telemetry.collector.dto.sensor;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import ru.yandex.practicum.telemetry.collector.dto.SensorEvent;
+
+@Getter
+@Setter
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class MotionSensorEvent extends SensorEvent {
+
+    @NotNull
+    private Integer linkQuality;
+
+    @NotNull
+    private Boolean motion;
+
+    @NotNull
+    private Integer voltage;
+}
