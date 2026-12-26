@@ -7,10 +7,13 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.kafka.telemetry.event.HubEventAvro;
+import ru.yandex.practicum.kafka.telemetry.event.SensorEventAvro;
 import ru.yandex.practicum.telemetry.collector.dto.HubEvent;
 import ru.yandex.practicum.telemetry.collector.dto.SensorEvent;
 import ru.yandex.practicum.telemetry.collector.mapper.EventMapper;
 
+import java.time.Instant;
 import java.util.concurrent.ExecutionException;
 
 @Slf4j
@@ -33,16 +36,25 @@ public class EventService {
     }
 
     public void sendSensorEvent(SensorEvent event) {
-        send(sensorsTopic, mapper.toAvro(event));
+        SensorEventAvro avro = mapper.toAvro(event);
+        send(sensorsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
 
     public void sendHubEvent(HubEvent event) {
-        send(hubsTopic, mapper.toAvro(event));
+        HubEventAvro avro = mapper.toAvro(event);
+        send(hubsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
 
-    private void send(String topic, SpecificRecordBase message) {
+    private void send(String topic, String key, Instant timestamp, SpecificRecordBase message) {
+        ProducerRecord<String, SpecificRecordBase> record = new ProducerRecord<>(
+                topic,
+                null,
+                timestamp.toEpochMilli(),
+                key,
+                message
+        );
         try {
-            RecordMetadata metadata = producer.send(new ProducerRecord<>(topic, message)).get();
+            RecordMetadata metadata = producer.send(record).get();
             log.info("Сообщение отправлено в топик {}, partition {}, offset {}",
                     metadata.topic(), metadata.partition(), metadata.offset());
         } catch (InterruptedException e) {
