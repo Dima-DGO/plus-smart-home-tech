@@ -16,12 +16,12 @@ public class KafkaConfig {
 
     private final AnalyzerKafkaProperties properties;
 
-    @Bean
+    @Bean(destroyMethod = "")
     public KafkaConsumer<String, SensorsSnapshotAvro> snapshotConsumer() {
         return new KafkaConsumer<>(consumerProperties(properties.getSnapshotConsumer()));
     }
 
-    @Bean
+    @Bean(destroyMethod = "")
     public KafkaConsumer<String, HubEventAvro> hubEventConsumer() {
         return new KafkaConsumer<>(consumerProperties(properties.getHubEventConsumer()));
     }
