@@ -59,9 +59,12 @@ public class EventService {
                     metadata.topic(), metadata.partition(), metadata.offset());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Отправка сообщения в топик " + topic + " прервана", e);
+            throw new IllegalStateException(
+                    "Отправка сообщения в топик " + topic + " прервана", e);
         } catch (ExecutionException e) {
-            throw new IllegalStateException("Не удалось отправить сообщение в топик " + topic, e);
+            throw new IllegalStateException(
+                    "Не удалось отправить сообщение в топик " + topic, e);
         }
     }
 }
+

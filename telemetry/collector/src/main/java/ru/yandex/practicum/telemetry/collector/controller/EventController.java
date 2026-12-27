@@ -43,7 +43,8 @@ public class EventController extends CollectorControllerGrpc.CollectorController
         try {
             SensorEventHandler handler = sensorEventHandlers.get(request.getPayloadCase());
             if (handler == null) {
-                throw new IllegalArgumentException("Не могу найти обработчик для события " + request.getPayloadCase());
+                throw new IllegalArgumentException(
+                        "Не могу найти обработчик для события " + request.getPayloadCase());
             }
             log.info("Получено событие датчика: {}", request);
             handler.handle(request);
@@ -64,7 +65,8 @@ public class EventController extends CollectorControllerGrpc.CollectorController
         try {
             HubEventHandler handler = hubEventHandlers.get(request.getPayloadCase());
             if (handler == null) {
-                throw new IllegalArgumentException("Не могу найти обработчик для события " + request.getPayloadCase());
+                throw new IllegalArgumentException(
+                        "Не могу найти обработчик для события " + request.getPayloadCase());
             }
             log.info("Получено событие хаба: {}", request);
             handler.handle(request);
