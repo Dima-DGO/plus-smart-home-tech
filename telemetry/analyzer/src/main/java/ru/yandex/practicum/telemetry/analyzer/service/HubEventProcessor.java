@@ -7,16 +7,11 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.errors.WakeupException;
 import org.springframework.stereotype.Component;
-import ru.yandex.practicum.kafka.telemetry.event.DeviceAddedEventAvro;
-import ru.yandex.practicum.kafka.telemetry.event.DeviceRemovedEventAvro;
 import ru.yandex.practicum.kafka.telemetry.event.HubEventAvro;
 import ru.yandex.practicum.telemetry.analyzer.config.AnalyzerKafkaProperties;
-import ru.yandex.practicum.telemetry.analyzer.model.Sensor;
-import ru.yandex.practicum.telemetry.analyzer.repository.SensorRepository;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Component
@@ -24,7 +19,7 @@ import java.util.Optional;
 public class HubEventProcessor implements Runnable {
 
     private final KafkaConsumer<String, HubEventAvro> hubEventConsumer;
-    private final SensorRepository sensorRepository;
+    private final HubEventService hubEventService;
     private final AnalyzerKafkaProperties properties;
 
     @Override
@@ -40,7 +35,11 @@ public class HubEventProcessor implements Runnable {
             while (true) {
                 ConsumerRecords<String, HubEventAvro> records = hubEventConsumer.poll(pollTimeout);
                 for (ConsumerRecord<String, HubEventAvro> record : records) {
-                    processEvent(record.value());
+                    try {
+                        hubEventService.processEvent(record.value());
+                    } catch (Exception e) {
+                        log.error("Ошибка во время обработки события от хаба {}", record.value().getHubId(), e);
+                    }
                 }
             }
         } catch (WakeupException ignored) {
@@ -50,16 +49,6 @@ public class HubEventProcessor implements Runnable {
         } finally {
             log.info("Закрываем консьюмер событий хабов");
             hubEventConsumer.close();
-        }
-    }
-
-    private void processEvent(HubEventAvro event) {
-        if (event.getPayload() instanceof DeviceAddedEventAvro added) {
-            log.info("Добавлено устройство {} хаба {}", added.getId(), event.getHubId());
-        } else if (event.getPayload() instanceof DeviceRemovedEventAvro removed) {
-            log.info("Удалено устройство {} хаба {}", removed.getId(), event.getHubId());
-        } else {
-            log.debug("Событие хаба {} не является изменением устройства, будет обработано позже", event.getHubId());
         }
     }
 }
