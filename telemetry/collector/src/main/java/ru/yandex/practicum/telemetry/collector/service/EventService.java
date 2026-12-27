@@ -35,13 +35,13 @@ public class EventService {
         this.hubsTopic = hubsTopic;
     }
 
-    public void sendSensorEvent(SensorEventProto event) {
-        SensorEventAvro avro = mapper.toAvro(event);
+    public void sendSensorEvent(SensorEventProto event, Object payload) {
+        SensorEventAvro avro = mapper.toAvro(event, payload);
         send(sensorsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
 
-    public void sendHubEvent(HubEventProto event) {
-        HubEventAvro avro = mapper.toAvro(event);
+    public void sendHubEvent(HubEventProto event, Object payload) {
+        HubEventAvro avro = mapper.toAvro(event, payload);
         send(hubsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
 
