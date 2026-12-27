@@ -7,10 +7,10 @@ import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.grpc.telemetry.event.HubEventProto;
+import ru.yandex.practicum.grpc.telemetry.event.SensorEventProto;
 import ru.yandex.practicum.kafka.telemetry.event.HubEventAvro;
 import ru.yandex.practicum.kafka.telemetry.event.SensorEventAvro;
-import ru.yandex.practicum.telemetry.collector.dto.HubEvent;
-import ru.yandex.practicum.telemetry.collector.dto.SensorEvent;
 import ru.yandex.practicum.telemetry.collector.mapper.EventMapper;
 
 import java.time.Instant;
@@ -35,12 +35,12 @@ public class EventService {
         this.hubsTopic = hubsTopic;
     }
 
-    public void sendSensorEvent(SensorEvent event) {
+    public void sendSensorEvent(SensorEventProto event) {
         SensorEventAvro avro = mapper.toAvro(event);
         send(sensorsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
 
-    public void sendHubEvent(HubEvent event) {
+    public void sendHubEvent(HubEventProto event) {
         HubEventAvro avro = mapper.toAvro(event);
         send(hubsTopic, avro.getHubId(), avro.getTimestamp(), avro);
     }
