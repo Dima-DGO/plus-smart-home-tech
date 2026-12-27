@@ -1,6 +1,10 @@
 package ru.yandex.practicum.telemetry.analyzer.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.telemetry.analyzer.model.Scenario;
 
 import java.util.List;
@@ -11,4 +15,14 @@ public interface ScenarioRepository extends JpaRepository<Scenario, Long> {
     List<Scenario> findByHubId(String hubId);
 
     Optional<Scenario> findByHubIdAndName(String hubId, String name);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM scenario_conditions WHERE sensor_id = :sensorId", nativeQuery = true)
+    void deleteConditionsBySensorId(@Param("sensorId") String sensorId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM scenario_actions WHERE sensor_id = :sensorId", nativeQuery = true)
+    void deleteActionsBySensorId(@Param("sensorId") String sensorId);
 }

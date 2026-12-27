@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
+import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -38,6 +39,7 @@ public class Scenario {
             joinColumns = @JoinColumn(name = "scenario_id"),
             inverseJoinColumns = @JoinColumn(name = "condition_id")
     )
+    @MapKeyJoinColumn(name = "sensor_id")
     private Map<Sensor, Condition> conditions = new HashMap<>();
 
     @ManyToMany
@@ -46,5 +48,6 @@ public class Scenario {
             joinColumns = @JoinColumn(name = "scenario_id"),
             inverseJoinColumns = @JoinColumn(name = "action_id")
     )
+    @MapKeyJoinColumn(name = "sensor_id")
     private Map<Sensor, Action> actions = new HashMap<>();
 }
