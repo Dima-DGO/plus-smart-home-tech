@@ -12,7 +12,11 @@ import java.util.Optional;
 
 public interface ScenarioRepository extends JpaRepository<Scenario, Long> {
 
-    List<Scenario> findByHubId(String hubId);
+    @Query("SELECT DISTINCT s FROM Scenario s "
+            + "LEFT JOIN FETCH s.conditions "
+            + "LEFT JOIN FETCH s.actions "
+            + "WHERE s.hubId = :hubId")
+    List<Scenario> findByHubId(@Param("hubId") String hubId);
 
     Optional<Scenario> findByHubIdAndName(String hubId, String name);
 
