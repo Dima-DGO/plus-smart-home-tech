@@ -23,7 +23,9 @@ import ru.yandex.practicum.telemetry.analyzer.repository.ConditionRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.ScenarioRepository;
 import ru.yandex.practicum.telemetry.analyzer.repository.SensorRepository;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -117,6 +119,9 @@ public class HubEventService {
                 .orElseGet(Scenario::new);
         scenario.setHubId(hubId);
         scenario.setName(added.getName());
+
+        List<Condition> oldConditions = new ArrayList<>(scenario.getConditions().keySet());
+        List<Action> oldActions = new ArrayList<>(scenario.getActions().keySet());
         scenario.getConditions().clear();
         scenario.getActions().clear();
 
@@ -140,17 +145,24 @@ public class HubEventService {
         }
 
         scenarioRepository.save(scenario);
+        conditionRepository.deleteAll(oldConditions);
+        actionRepository.deleteAll(oldActions);
         log.info("Сохранён сценарий '{}' хаба {}", added.getName(), hubId);
     }
 
     private void handleScenarioRemoved(String hubId, ScenarioRemovedEventAvro removed) {
-        Optional<Scenario> scenario = scenarioRepository.findByHubIdAndName(hubId, removed.getName());
-        if (scenario.isEmpty()) {
+        Optional<Scenario> found = scenarioRepository.findByHubIdAndName(hubId, removed.getName());
+        if (found.isEmpty()) {
             log.debug("Сценарий '{}' хаба {} уже отсутствует", removed.getName(), hubId);
             return;
         }
 
-        scenarioRepository.delete(scenario.get());
+        Scenario scenario = found.get();
+        List<Condition> conditions = new ArrayList<>(scenario.getConditions().keySet());
+        List<Action> actions = new ArrayList<>(scenario.getActions().keySet());
+        scenarioRepository.delete(scenario);
+        conditionRepository.deleteAll(conditions);
+        actionRepository.deleteAll(actions);
         log.info("Удалён сценарий '{}' хаба {}", removed.getName(), hubId);
     }
 
