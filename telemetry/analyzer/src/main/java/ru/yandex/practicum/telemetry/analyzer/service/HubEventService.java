@@ -104,13 +104,14 @@ public class HubEventService {
         added.getConditions().forEach(condition -> sensorIds.add(condition.getSensorId()));
         added.getActions().forEach(action -> sensorIds.add(action.getSensorId()));
 
-        if (!sensorRepository.existsByIdInAndHubId(sensorIds, hubId)) {
+        Map<String, Sensor> sensors = sensorRepository.findAllById(sensorIds).stream()
+                .collect(Collectors.toMap(Sensor::getId, sensor -> sensor));
+
+        if (sensors.size() != sensorIds.size()
+                || sensors.values().stream().anyMatch(sensor -> !hubId.equals(sensor.getHubId()))) {
             log.warn("Сценарий '{}' хаба {} пропущен: не все датчики найдены в хабе", added.getName(), hubId);
             return;
         }
-
-        Map<String, Sensor> sensors = sensorRepository.findAllById(sensorIds).stream()
-                .collect(Collectors.toMap(Sensor::getId, sensor -> sensor));
 
         Scenario scenario = scenarioRepository.findByHubIdAndName(hubId, added.getName())
                 .orElseGet(Scenario::new);
