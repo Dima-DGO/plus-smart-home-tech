@@ -41,4 +41,3 @@ analyzer:
     topics:
       snapshots: telemetry.snapshots.v1
       hubs: telemetry.hubs.v1
-

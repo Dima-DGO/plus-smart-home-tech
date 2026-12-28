@@ -38,7 +38,8 @@ public class HubEventProcessor implements Runnable {
                     try {
                         hubEventService.processEvent(record.value());
                     } catch (Exception e) {
-                        log.error("Ошибка во время обработки события от хаба {}", record.value().getHubId(), e);
+                        log.error("Ошибка во время обработки события от хаба {}",
+                                record.value() == null ? null : record.value().getHubId(), e);
                     }
                 }
             }
