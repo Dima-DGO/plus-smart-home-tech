@@ -5,13 +5,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.WakeupException;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.kafka.telemetry.event.HubEventAvro;
 import ru.yandex.practicum.telemetry.analyzer.config.AnalyzerKafkaProperties;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -26,6 +30,7 @@ public class HubEventProcessor implements Runnable {
     public void run() {
         String hubsTopic = properties.getTopics().getHubs();
         Duration pollTimeout = Duration.ofMillis(properties.getHubEventConsumer().getPollTimeoutMs());
+        Map<TopicPartition, OffsetAndMetadata> currentOffsets = new HashMap<>();
 
         Runtime.getRuntime().addShutdownHook(new Thread(hubEventConsumer::wakeup));
 
@@ -34,6 +39,7 @@ public class HubEventProcessor implements Runnable {
 
             while (true) {
                 ConsumerRecords<String, HubEventAvro> records = hubEventConsumer.poll(pollTimeout);
+
                 for (ConsumerRecord<String, HubEventAvro> record : records) {
                     try {
                         hubEventService.processEvent(record.value());
@@ -41,6 +47,14 @@ public class HubEventProcessor implements Runnable {
                         log.error("Ошибка во время обработки события от хаба {}",
                                 record.value() == null ? null : record.value().getHubId(), e);
                     }
+                    currentOffsets.put(
+                            new TopicPartition(record.topic(), record.partition()),
+                            new OffsetAndMetadata(record.offset() + 1)
+                    );
+                }
+
+                if (!records.isEmpty()) {
+                    hubEventConsumer.commitSync(currentOffsets);
                 }
             }
         } catch (WakeupException ignored) {
@@ -48,8 +62,14 @@ public class HubEventProcessor implements Runnable {
         } catch (Exception e) {
             log.error("Ошибка во время обработки событий от хаба", e);
         } finally {
-            log.info("Закрываем консьюмер событий хабов");
-            hubEventConsumer.close();
+            try {
+                if (!currentOffsets.isEmpty()) {
+                    hubEventConsumer.commitSync(currentOffsets);
+                }
+            } finally {
+                log.info("Закрываем консьюмер событий хабов");
+                hubEventConsumer.close();
+            }
         }
     }
 }

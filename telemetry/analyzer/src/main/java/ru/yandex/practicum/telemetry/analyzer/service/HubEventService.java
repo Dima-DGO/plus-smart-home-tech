@@ -44,16 +44,12 @@ public class HubEventService {
 
     @Transactional
     public void processEvent(HubEventAvro event) {
-        if (event.getPayload() instanceof DeviceAddedEventAvro added) {
-            handleDeviceAdded(event.getHubId(), added);
-        } else if (event.getPayload() instanceof DeviceRemovedEventAvro removed) {
-            handleDeviceRemoved(removed);
-        } else if (event.getPayload() instanceof ScenarioAddedEventAvro added) {
-            handleScenarioAdded(event.getHubId(), added);
-        } else if (event.getPayload() instanceof ScenarioRemovedEventAvro removed) {
-            handleScenarioRemoved(event.getHubId(), removed);
-        } else {
-            log.warn("Неизвестное событие хаба {}", event.getHubId());
+        switch (event.getPayload()) {
+            case DeviceAddedEventAvro added -> handleDeviceAdded(event.getHubId(), added);
+            case DeviceRemovedEventAvro removed -> handleDeviceRemoved(removed);
+            case ScenarioAddedEventAvro added -> handleScenarioAdded(event.getHubId(), added);
+            case ScenarioRemovedEventAvro removed -> handleScenarioRemoved(event.getHubId(), removed);
+            case null, default -> log.warn("Неизвестное событие хаба {}", event.getHubId());
         }
     }
 
@@ -167,15 +163,12 @@ public class HubEventService {
     }
 
     private Integer toConditionValue(Object value) {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof Boolean bool) {
-            return bool ? 1 : 0;
-        }
-        if (value instanceof Number number) {
-            return number.intValue();
-        }
-        throw new IllegalArgumentException("Неподдерживаемый тип значения условия: " + value.getClass());
+        return switch (value) {
+            case null -> null;
+            case Boolean bool -> bool ? 1 : 0;
+            case Number number -> number.intValue();
+            default -> throw new IllegalArgumentException(
+                    "Неподдерживаемый тип значения условия: " + value.getClass());
+        };
     }
 }
