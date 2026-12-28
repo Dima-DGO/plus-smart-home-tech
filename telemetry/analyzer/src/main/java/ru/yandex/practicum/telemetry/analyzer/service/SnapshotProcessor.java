@@ -98,7 +98,7 @@ public class SnapshotProcessor {
 
         for (Scenario scenario : scenarios) {
             if (isScenarioMatched(scenario, states)) {
-                scenario.getActions().forEach((sensor, action) ->
+                scenario.getActions().forEach((action, sensor) ->
                         actionSender.send(hubId, scenario.getName(), sensor.getId(), action));
             }
         }
@@ -109,7 +109,7 @@ public class SnapshotProcessor {
             return false;
         }
         return scenario.getConditions().entrySet().stream()
-                .allMatch(entry -> isConditionMatched(entry.getValue(), entry.getKey(), states));
+                .allMatch(entry -> isConditionMatched(entry.getKey(), entry.getValue(), states));
     }
 
     private boolean isConditionMatched(Condition condition, Sensor sensor, Map<String, SensorStateAvro> states) {

@@ -37,17 +37,17 @@ public class Scenario {
     @JoinTable(
             name = "scenario_conditions",
             joinColumns = @JoinColumn(name = "scenario_id"),
-            inverseJoinColumns = @JoinColumn(name = "condition_id")
+            inverseJoinColumns = @JoinColumn(name = "sensor_id")
     )
-    @MapKeyJoinColumn(name = "sensor_id")
-    private Map<Sensor, Condition> conditions = new HashMap<>();
+    @MapKeyJoinColumn(name = "condition_id")
+    private Map<Condition, Sensor> conditions = new HashMap<>();
 
     @ManyToMany
     @JoinTable(
             name = "scenario_actions",
             joinColumns = @JoinColumn(name = "scenario_id"),
-            inverseJoinColumns = @JoinColumn(name = "action_id")
+            inverseJoinColumns = @JoinColumn(name = "sensor_id")
     )
-    @MapKeyJoinColumn(name = "sensor_id")
-    private Map<Sensor, Action> actions = new HashMap<>();
+    @MapKeyJoinColumn(name = "action_id")
+    private Map<Action, Sensor> actions = new HashMap<>();
 }

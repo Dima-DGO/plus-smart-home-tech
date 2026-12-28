@@ -127,7 +127,7 @@ public class HubEventService {
             condition.setValue(toConditionValue(conditionAvro.getValue()));
             condition = conditionRepository.save(condition);
 
-            scenario.getConditions().put(sensors.get(conditionAvro.getSensorId()), condition);
+            scenario.getConditions().put(condition, sensors.get(conditionAvro.getSensorId()));
         }
 
         for (DeviceActionAvro actionAvro : added.getActions()) {
@@ -136,7 +136,7 @@ public class HubEventService {
             action.setValue(actionAvro.getValue());
             action = actionRepository.save(action);
 
-            scenario.getActions().put(sensors.get(actionAvro.getSensorId()), action);
+            scenario.getActions().put(action, sensors.get(actionAvro.getSensorId()));
         }
 
         scenarioRepository.save(scenario);
