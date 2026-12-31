@@ -56,7 +56,6 @@ public class ProductService {
         product.setPrice(request.price());
         product.setCategory(resolveCategory(request.categoryId()));
         product.setImageUrl(request.imageUrl());
-        product.setActive(true);
         return toDto(productRepository.save(product));
     }
 

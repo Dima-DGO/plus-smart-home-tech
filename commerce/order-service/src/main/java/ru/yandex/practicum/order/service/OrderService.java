@@ -28,7 +28,6 @@ public class OrderService {
         order.setCustomerName(request.customerName());
         order.setCustomerEmail(request.customerEmail());
         order.setStatus("CREATED");
-        order.setStatusDetails(null);
         order.setCreatedAt(LocalDateTime.now());
 
         BigDecimal totalPrice = BigDecimal.ZERO;

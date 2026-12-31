@@ -42,7 +42,6 @@ public class InventoryService {
         Inventory inventory = new Inventory();
         inventory.setProductId(request.productId());
         inventory.setQuantity(request.quantity());
-        inventory.setReservedQuantity(0);
         return toDto(inventoryRepository.save(inventory));
     }
 
