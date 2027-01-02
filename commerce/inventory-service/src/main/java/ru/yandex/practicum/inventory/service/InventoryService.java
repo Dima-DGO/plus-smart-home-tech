@@ -11,6 +11,7 @@ import ru.yandex.practicum.inventory.entity.Inventory;
 import ru.yandex.practicum.inventory.exception.InsufficientStockException;
 import ru.yandex.practicum.inventory.exception.InventoryAlreadyExistsException;
 import ru.yandex.practicum.inventory.exception.NotFoundException;
+import ru.yandex.practicum.inventory.mapper.InventoryMapper;
 import ru.yandex.practicum.inventory.repository.InventoryRepository;
 
 import java.util.List;
@@ -20,17 +21,18 @@ import java.util.List;
 public class InventoryService {
 
     private final InventoryRepository inventoryRepository;
+    private final InventoryMapper inventoryMapper;
 
     @Transactional(readOnly = true)
     public List<InventoryDto> getAll() {
         return inventoryRepository.findAll().stream()
-                .map(InventoryService::toDto)
+                .map(inventoryMapper::toDto)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public InventoryDto getByProductId(Long productId) {
-        return toDto(getOrThrow(productId));
+        return inventoryMapper.toDto(getOrThrow(productId));
     }
 
     @Transactional
@@ -39,10 +41,8 @@ public class InventoryService {
             throw new InventoryAlreadyExistsException(
                     "Складская запись для товара с id=" + request.productId() + " уже существует");
         }
-        Inventory inventory = new Inventory();
-        inventory.setProductId(request.productId());
-        inventory.setQuantity(request.quantity());
-        return toDto(inventoryRepository.save(inventory));
+        Inventory inventory = inventoryMapper.toEntity(request);
+        return inventoryMapper.toDto(inventoryRepository.save(inventory));
     }
 
     @Transactional
@@ -52,8 +52,8 @@ public class InventoryService {
             throw new IllegalArgumentException(
                     "Количество не может быть меньше зарезервированного: " + inventory.getReservedQuantity());
         }
-        inventory.setQuantity(request.quantity());
-        return toDto(inventoryRepository.save(inventory));
+        inventoryMapper.updateEntity(inventory, request);
+        return inventoryMapper.toDto(inventoryRepository.save(inventory));
     }
 
     @Transactional
@@ -74,15 +74,5 @@ public class InventoryService {
         return inventoryRepository.findByProductId(productId)
                 .orElseThrow(() -> new NotFoundException(
                         "Складская запись для товара с id=" + productId + " не найдена"));
-    }
-
-    private static InventoryDto toDto(Inventory inventory) {
-        return new InventoryDto(
-                inventory.getId(),
-                inventory.getProductId(),
-                inventory.getQuantity(),
-                inventory.getReservedQuantity(),
-                inventory.getAvailableQuantity()
-        );
     }
 }
